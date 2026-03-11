@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repair Service App</title>
+</head>
+<body>
+    <h1>Заявки в ремонтную службу</h1>
+
+    <p>Минимальный стартовый экран.</p>
+
+    <ul>
+        <li><a href="/requests/new">Создать заявку</a></li>
+        <li><a href="/dispatcher">Панель диспетчера</a></li>
+        {% for master in masters %}
+        <li><a href="/master/{{ master.id }}">Панель мастера {{ master.name }}</a></li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель диспетчера</title>
+</head>
+<body>
+    <h1>Панель диспетчера</h1>
+    {% if message %}
+        <p><strong style="color: green;">{{ message }}</strong></p>
+    {% endif %}
+
+    {% if error %}
+        <p><strong style="color: red;">{{ error }}</strong></p>
+    {% endif %}
+    <p><a href="/">На главную</a></p>
+    <p><a href="/requests/new">Создать новую заявку</a></p>
+
+    <form method="get" action="/dispatcher">
+        <label for="status">Фильтр по статусу:</label>
+        <select name="status" id="status">
+            <option value="">Все</option>
+            {% for status_value in statuses %}
+            <option value="{{ status_value }}" {% if current_status == status_value %}selected{% endif %}>
+                {{ status_value }}
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit">Применить</button>
+        <a href="/dispatcher">Сбросить</a>
+    </form>
+
+    <br>
+
+    {% if requests %}
+        <table border="1" cellpadding="8" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Клиент</th>
+                    <th>Телефон</th>
+                    <th>Адрес</th>
+                    <th>Проблема</th>
+                    <th>Статус</th>
+                    <th>Мастер</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in requests %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.client_name }}</td>
+                    <td>{{ item.phone }}</td>
+                    <td>{{ item.address }}</td>
+                    <td>{{ item.problem_text }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.master_name or "—" }}</td>
+                    <td>
+                        {% if item.status == "new" %}
+                            <form method="post" action="/dispatcher/assign" style="margin-bottom: 8px;">
+                                <input type="hidden" name="request_id" value="{{ item.id }}">
+                                <select name="master_id" required>
+                                    <option value="">Выбрать мастера</option>
+                                    {% for master in masters %}
+                                    <option value="{{ master.id }}">{{ master.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit">Назначить</button>
+                            </form>
+
+                            <form method="post" action="/dispatcher/cancel">
+                                <input type="hidden" name="request_id" value="{{ item.id }}">
+                                <button type="submit">Отменить</button>
+                            </form>
+                        {% elif item.status == "assigned" %}
+                            <form method="post" action="/dispatcher/cancel">
+                                <input type="hidden" name="request_id" value="{{ item.id }}">
+                                <button type="submit">Отменить</button>
+                            </form>
+                        {% else %}
+                            <span>—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Заявок пока нет.</p>
+    {% endif %}
+</body>
+</html>
